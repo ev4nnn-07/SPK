@@ -1,0 +1,475 @@
+[
+  {
+    "id": "pemilihan_kosan",
+    "name": "Pemilihan Kosan",
+    "icon": "🎯",
+    "category": "Properti",
+    "description": "Studi kasus Fuzzy Logic Mamdani buatan pengguna.",
+    "is_custom": true,
+    "entity_label": "Nama kos",
+    "inputs": [
+      {
+        "id": "harga_sewa",
+        "label": "Harga Sewa",
+        "unit": "rb",
+        "min": 900.0,
+        "max": 1500.0,
+        "step": 6.0,
+        "decimals": 0,
+        "default": 1200.0,
+        "direction": "inverse",
+        "sets": [
+          {
+            "id": "murah",
+            "label": "Murah",
+            "color": "#f43f5e",
+            "type": "trapezoidal",
+            "points": [
+              900.0,
+              900.0,
+              1050.0,
+              1170.0
+            ]
+          },
+          {
+            "id": "sedang",
+            "label": "Sedang",
+            "color": "#f59e0b",
+            "type": "triangular",
+            "points": [
+              1080.0,
+              1200.0,
+              1320.0
+            ]
+          },
+          {
+            "id": "mahal",
+            "label": "Mahal",
+            "color": "#10b981",
+            "type": "trapezoidal",
+            "points": [
+              1230.0,
+              1350.0,
+              1500.0,
+              1500.0
+            ]
+          }
+        ]
+      },
+      {
+        "id": "jarak",
+        "label": "Jarak",
+        "unit": "meter",
+        "min": 100.0,
+        "max": 1000.0,
+        "step": 9.0,
+        "decimals": 0,
+        "default": 550.0,
+        "direction": "inverse",
+        "sets": [
+          {
+            "id": "dekat",
+            "label": "Dekat",
+            "color": "#f43f5e",
+            "type": "trapezoidal",
+            "points": [
+              100.0,
+              100.0,
+              325.0,
+              505.0
+            ]
+          },
+          {
+            "id": "sedang",
+            "label": "Sedang",
+            "color": "#f59e0b",
+            "type": "triangular",
+            "points": [
+              370.0,
+              550.0,
+              730.0
+            ]
+          },
+          {
+            "id": "jauh",
+            "label": "Jauh",
+            "color": "#10b981",
+            "type": "trapezoidal",
+            "points": [
+              595.0,
+              775.0,
+              1000.0,
+              1000.0
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lingkungan",
+        "label": "Lingkungan",
+        "unit": "skor",
+        "min": 0.0,
+        "max": 100.0,
+        "step": 1.0,
+        "decimals": 0,
+        "default": 50.0,
+        "direction": "positive",
+        "sets": [
+          {
+            "id": "sepi",
+            "label": "Sepi",
+            "color": "#f43f5e",
+            "type": "trapezoidal",
+            "points": [
+              0.0,
+              0.0,
+              25.0,
+              45.0
+            ]
+          },
+          {
+            "id": "cukup",
+            "label": "Cukup",
+            "color": "#f59e0b",
+            "type": "triangular",
+            "points": [
+              30.0,
+              50.0,
+              70.0
+            ]
+          },
+          {
+            "id": "stategis",
+            "label": "Stategis",
+            "color": "#10b981",
+            "type": "trapezoidal",
+            "points": [
+              55.0,
+              75.0,
+              100.0,
+              100.0
+            ]
+          }
+        ]
+      }
+    ],
+    "output": {
+      "id": "skor_kelayakan_kos",
+      "label": "Skor Kelayakan Kos",
+      "unit": "poin",
+      "min": 0.0,
+      "max": 100.0,
+      "sets": [
+        {
+          "id": "kurang_cocok",
+          "label": "Kurang Cocok",
+          "color": "#f43f5e",
+          "type": "trapezoidal",
+          "points": [
+            0.0,
+            0.0,
+            25.0,
+            45.0
+          ],
+          "description": "Hasil evaluasi masuk ke kategori Kurang Cocok."
+        },
+        {
+          "id": "dipertimbankan",
+          "label": "Dipertimbankan",
+          "color": "#f59e0b",
+          "type": "triangular",
+          "points": [
+            30.0,
+            50.0,
+            70.0
+          ],
+          "description": "Hasil evaluasi masuk ke kategori Dipertimbankan."
+        },
+        {
+          "id": "sangat_ideal",
+          "label": "Sangat Ideal",
+          "color": "#10b981",
+          "type": "trapezoidal",
+          "points": [
+            55.0,
+            75.0,
+            100.0,
+            100.0
+          ],
+          "description": "Hasil evaluasi masuk ke kategori Sangat Ideal."
+        }
+      ]
+    },
+    "rules": [
+      {
+        "id": "R1",
+        "conditions": {
+          "harga_sewa": "murah",
+          "jarak": "dekat",
+          "lingkungan": "sepi"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R2",
+        "conditions": {
+          "harga_sewa": "murah",
+          "jarak": "dekat",
+          "lingkungan": "cukup"
+        },
+        "output": "sangat_ideal"
+      },
+      {
+        "id": "R3",
+        "conditions": {
+          "harga_sewa": "murah",
+          "jarak": "dekat",
+          "lingkungan": "stategis"
+        },
+        "output": "sangat_ideal"
+      },
+      {
+        "id": "R4",
+        "conditions": {
+          "harga_sewa": "murah",
+          "jarak": "sedang",
+          "lingkungan": "sepi"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R5",
+        "conditions": {
+          "harga_sewa": "murah",
+          "jarak": "sedang",
+          "lingkungan": "cukup"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R6",
+        "conditions": {
+          "harga_sewa": "murah",
+          "jarak": "sedang",
+          "lingkungan": "stategis"
+        },
+        "output": "sangat_ideal"
+      },
+      {
+        "id": "R7",
+        "conditions": {
+          "harga_sewa": "murah",
+          "jarak": "jauh",
+          "lingkungan": "sepi"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R8",
+        "conditions": {
+          "harga_sewa": "murah",
+          "jarak": "jauh",
+          "lingkungan": "cukup"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R9",
+        "conditions": {
+          "harga_sewa": "murah",
+          "jarak": "jauh",
+          "lingkungan": "stategis"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R10",
+        "conditions": {
+          "harga_sewa": "sedang",
+          "jarak": "dekat",
+          "lingkungan": "sepi"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R11",
+        "conditions": {
+          "harga_sewa": "sedang",
+          "jarak": "dekat",
+          "lingkungan": "cukup"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R12",
+        "conditions": {
+          "harga_sewa": "sedang",
+          "jarak": "dekat",
+          "lingkungan": "stategis"
+        },
+        "output": "sangat_ideal"
+      },
+      {
+        "id": "R13",
+        "conditions": {
+          "harga_sewa": "sedang",
+          "jarak": "sedang",
+          "lingkungan": "sepi"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R14",
+        "conditions": {
+          "harga_sewa": "sedang",
+          "jarak": "sedang",
+          "lingkungan": "cukup"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R15",
+        "conditions": {
+          "harga_sewa": "sedang",
+          "jarak": "sedang",
+          "lingkungan": "stategis"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R16",
+        "conditions": {
+          "harga_sewa": "sedang",
+          "jarak": "jauh",
+          "lingkungan": "sepi"
+        },
+        "output": "kurang_cocok"
+      },
+      {
+        "id": "R17",
+        "conditions": {
+          "harga_sewa": "sedang",
+          "jarak": "jauh",
+          "lingkungan": "cukup"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R18",
+        "conditions": {
+          "harga_sewa": "sedang",
+          "jarak": "jauh",
+          "lingkungan": "stategis"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R19",
+        "conditions": {
+          "harga_sewa": "mahal",
+          "jarak": "dekat",
+          "lingkungan": "sepi"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R20",
+        "conditions": {
+          "harga_sewa": "mahal",
+          "jarak": "dekat",
+          "lingkungan": "cukup"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R21",
+        "conditions": {
+          "harga_sewa": "mahal",
+          "jarak": "dekat",
+          "lingkungan": "stategis"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R22",
+        "conditions": {
+          "harga_sewa": "mahal",
+          "jarak": "sedang",
+          "lingkungan": "sepi"
+        },
+        "output": "kurang_cocok"
+      },
+      {
+        "id": "R23",
+        "conditions": {
+          "harga_sewa": "mahal",
+          "jarak": "sedang",
+          "lingkungan": "cukup"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R24",
+        "conditions": {
+          "harga_sewa": "mahal",
+          "jarak": "sedang",
+          "lingkungan": "stategis"
+        },
+        "output": "dipertimbankan"
+      },
+      {
+        "id": "R25",
+        "conditions": {
+          "harga_sewa": "mahal",
+          "jarak": "jauh",
+          "lingkungan": "sepi"
+        },
+        "output": "kurang_cocok"
+      },
+      {
+        "id": "R26",
+        "conditions": {
+          "harga_sewa": "mahal",
+          "jarak": "jauh",
+          "lingkungan": "cukup"
+        },
+        "output": "kurang_cocok"
+      },
+      {
+        "id": "R27",
+        "conditions": {
+          "harga_sewa": "mahal",
+          "jarak": "jauh",
+          "lingkungan": "stategis"
+        },
+        "output": "dipertimbankan"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Kondisi Minimum",
+        "values": {
+          "harga_sewa": 1020.0,
+          "jarak": 280.0,
+          "lingkungan": 20.0
+        }
+      },
+      {
+        "name": "Kondisi Tengah",
+        "values": {
+          "harga_sewa": 1200.0,
+          "jarak": 550.0,
+          "lingkungan": 50.0
+        }
+      },
+      {
+        "name": "Kondisi Maksimum",
+        "values": {
+          "harga_sewa": 1410.0,
+          "jarak": 865.0,
+          "lingkungan": 85.0
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduFuzzy Studio — Multi-Studi Kasus Fuzzy Logic Mamdani (Python)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">f(μ)</div>
+        <div>
+          <div class="brand-title-row">
+            <h1>EduFuzzy Studio</h1>
+            <span class="badge-pill">Python · Mamdani FIS</span>
+          </div>
+          <p class="subtitle">Simulasi Interaktif &amp; Pembuat Studi Kasus Fuzzy Logic</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="server-status" class="status-chip">Menghubungkan...</span>
+        <button id="theme-toggle-btn" type="button" class="btn btn-glass btn-sm" title="Ganti tema terang/gelap">
+          ☀️ Mode Terang
+        </button>
+        <button id="open-builder-btn" type="button" class="btn btn-glow">
+          ✨ + Buat Studi Kasus Sendiri
+        </button>
+      </div>
+    </header>
+
+    <!-- Case Study Selector -->
+    <section class="case-selector-section" aria-label="Pilih Studi Kasus">
+      <div class="section-mini-head">
+        <span class="section-kicker">PILIH ATAU BUAT STUDI KASUS FUZZY LOGIC</span>
+        <span id="active-case-meta" class="mono muted-text">Memuat daftar kasus...</span>
+      </div>
+      <div id="case-cards-row" class="case-cards-row">
+        <!-- Diisi dinamis oleh app.js -->
+      </div>
+    </section>
+
+    <!-- Pipeline Flow Banner -->
+    <section class="pipeline-strip" aria-label="Alur Perhitungan Mamdani">
+      <div class="pipe-step">
+        <span class="pipe-num">1</span>
+        <div>
+          <strong>Input Crisp</strong>
+          <small id="pipe-inputs-count">3 Variabel</small>
+        </div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <span class="pipe-num">2</span>
+        <div>
+          <strong>Fuzzifikasi μ(x)</strong>
+          <small>Trapesium &amp; Segitiga</small>
+        </div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <span class="pipe-num">3</span>
+        <div>
+          <strong>Inferensi MIN</strong>
+          <small id="pipe-rules-count">0 / 27 Aturan Aktif</small>
+        </div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step highlight">
+        <span class="pipe-num">4</span>
+        <div>
+          <strong>Defuzzifikasi Centroid</strong>
+          <small id="pipe-centroid-preview" class="mono">Z* = 0.00</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preset Scenarios Bar -->
+    <section class="preset-bar" aria-label="Skenario Cepat">
+      <span class="preset-label">⚡ Skenario Cepat:</span>
+      <div id="preset-buttons" class="preset-buttons"></div>
+    </section>
+
+    <main class="dashboard-grid">
+      <!-- Panel Kiri: Input Parameter -->
+      <section class="card input-card">
+        <div class="card-header">
+          <div>
+            <h2>1. Parameter Input</h2>
+            <p id="active-case-desc" class="card-desc">Geser slider atau ubah angka untuk menghitung secara real-time di Python.</p>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label id="entity-name-label" for="entity-name" class="field-label">Nama Sampel</label>
+          <input id="entity-name" type="text" class="text-input" value="Sampel Uji 1" placeholder="Masukkan nama data..." />
+        </div>
+
+        <div id="input-controls" class="sliders-stack"></div>
+
+        <div class="action-row">
+          <button id="save-sample-btn" type="button" class="btn btn-primary">+ Simpan ke Perbandingan</button>
+          <button id="reset-btn" type="button" class="btn btn-glass">Reset</button>
+        </div>
+      </section>
+
+      <!-- Panel Kanan: Output Defuzzifikasi & Gauge -->
+      <section class="card output-card">
+        <div class="card-header">
+          <div>
+            <h2 id="output-var-title">Hasil Defuzzifikasi &amp; Keputusan</h2>
+            <p class="card-desc">Agregasi kurva MAX dan titik keseimbangan luas (Centroid / Center of Gravity).</p>
+          </div>
+          <div id="decision-badge" class="decision-badge">-</div>
+        </div>
+
+        <div class="score-hero">
+          <div class="gauge-wrap">
+            <svg id="score-gauge" class="gauge-svg" viewBox="0 0 220 130" aria-label="Gauge Skor Defuzzifikasi">
+              <path class="gauge-track" d="M 22 110 A 88 88 0 0 1 198 110" />
+              <path id="gauge-arc" class="gauge-fill" d="M 22 110 A 88 88 0 0 1 198 110" />
+            </svg>
+            <div class="gauge-center-text">
+              <span class="score-label">Skor Akhir (Z*)</span>
+              <div class="score-value-row">
+                <span id="centroid-value" class="score-number">0.00</span>
+                <span id="score-unit" class="score-scale">poin</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-right">
+            <p id="decision-description" class="decision-desc">Memuat hasil evaluasi...</p>
+            <div class="metrics-mini-grid">
+              <div class="metric-box">
+                <span class="metric-label">Centroid (COG)</span>
+                <strong id="metric-cog" class="mono">0.00</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Mean of Max (MOM)</span>
+                <strong id="metric-mom" class="mono">0.00</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Aturan Aktif</span>
+                <strong id="metric-active-rules" class="mono">0</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Luas ∫μ(z)dz</span>
+                <strong id="metric-area" class="mono">0.00</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-title-row">
+            <span class="chart-title">Kurva Agregasi Output &amp; Garis Centroid (Z*)</span>
+            <span id="output-hover-readout" class="chart-formula mono">Arahkan kursor ke grafik untuk inspeksi nilai</span>
+          </div>
+          <svg id="output-chart" class="fuzzy-svg" viewBox="0 0 640 215" role="img" aria-label="Grafik Agregasi Output"></svg>
+          <div id="output-legend" class="legend-row"></div>
+        </div>
+      </section>
+
+      <!-- Baris Tengah: Kurva Fuzzifikasi Dinamis -->
+      <section class="card full-width">
+        <div class="card-header">
+          <div>
+            <h2>2. Tahap Fuzzifikasi (Kurva Fungsi Keanggotaan Input)</h2>
+            <p class="card-desc">Setiap variabel dipetakan ke derajat keanggotaan μ(x) ∈ [0, 1].</p>
+          </div>
+        </div>
+        <div id="fuzzification-grid" class="fuzzification-grid"></div>
+      </section>
+
+      <!-- Baris Bawah Kiri: Evaluasi Aturan -->
+      <section class="card rules-card">
+        <div class="card-header">
+          <div>
+            <h2>3. Evaluasi Aturan Mamdani (Inference)</h2>
+            <p class="card-desc">Operator <code>AND = MIN(μ₁, μ₂, ...)</code> menentukan kekuatan penyalaan aturan (α-predikat).</p>
+          </div>
+          <div class="segmented-toggle" role="group" aria-label="Filter aturan">
+            <button id="filter-active-btn" type="button" class="toggle-btn active">Aturan Aktif</button>
+            <button id="filter-all-btn" type="button" class="toggle-btn">Semua Aturan</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Premis (IF)</th>
+                <th>Derajat Input</th>
+                <th>α-Predikat</th>
+                <th>Konsekuen (THEN)</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Baris Bawah Kanan: Perbandingan Data Uji -->
+      <section class="card candidates-card">
+        <div class="card-header">
+          <div>
+            <h2>4. Perbandingan &amp; Peringkat Data</h2>
+            <p class="card-desc">Bandingkan berbagai skenario pada studi kasus aktif dan ekspor ke CSV.</p>
+          </div>
+          <button id="export-csv-btn" type="button" class="btn btn-glass btn-sm">⬇ Ekspor CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead id="samples-thead"></thead>
+            <tbody id="samples-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Custom Case Study Builder -->
+  <div id="builder-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="builder-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="builder-title">✨ Buat Studi Kasus Fuzzy Logic Sendiri</h2>
+          <p class="card-desc">Definisikan variabel input, rentang nilai, kategori output, dan aturan Mamdani Anda sendiri.</p>
+        </div>
+        <button id="close-builder-btn" type="button" class="icon-close-btn" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="builder-error" class="alert-error hidden"></div>
+
+        <!-- Section 1: Metadata -->
+        <div class="builder-section">
+          <h3>1. Identitas Studi Kasus</h3>
+          <div class="builder-grid-3">
+            <div class="field-group col-span-2">
+              <label for="cb-name" class="field-label">Judul Studi Kasus *</label>
+              <input id="cb-name" type="text" class="text-input" placeholder="Contoh: Penentuan Bonus Kinerja Karyawan" />
+            </div>
+            <div class="field-group">
+              <label for="cb-icon" class="field-label">Ikon</label>
+              <select id="cb-icon" class="text-input">
+                <option value="✨">✨ Kustom</option>
+                <option value="🌱">🌱 Lingkungan</option>
+                <option value="🚗">🚗 Otomotif</option>
+                <option value="🏥">🏥 Kesehatan</option>
+                <option value="📊">📊 Bisnis</option>
+                <option value="⚡">⚡ Energi</option>
+                <option value="🎯">🎯 Rekomendasi</option>
+                <option value="🏭">🏭 Industri</option>
+              </select>
+            </div>
+          </div>
+          <div class="builder-grid-2">
+            <div class="field-group">
+              <label for="cb-category" class="field-label">Kategori</label>
+              <input id="cb-category" type="text" class="text-input" value="Studi Kasus Kustom" />
+            </div>
+            <div class="field-group">
+              <label for="cb-entity" class="field-label">Sebutan Data Uji</label>
+              <input id="cb-entity" type="text" class="text-input" value="Kandidat" placeholder="Contoh: Karyawan / Kolam / Pasien" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="cb-desc" class="field-label">Deskripsi Singkat</label>
+            <input id="cb-desc" type="text" class="text-input" placeholder="Jelaskan tujuan pengambilan keputusan..." />
+          </div>
+        </div>
+
+        <!-- Section 2: Input Variables -->
+        <div class="builder-section">
+          <div class="builder-section-head">
+            <h3>2. Variabel Input (2 atau 3 Variabel)</h3>
+            <div class="builder-mini-actions">
+              <button id="cb-add-var-btn" type="button" class="btn btn-glass btn-sm">+ Tambah Input</button>
+            </div>
+          </div>
+          <div id="cb-inputs-list" class="cb-inputs-list"></div>
+        </div>
+
+        <!-- Section 3: Output Variable -->
+        <div class="builder-section">
+          <h3>3. Variabel Output &amp; Kategori Keputusan</h3>
+          <div class="builder-grid-3">
+            <div class="field-group">
+              <label for="cb-out-label" class="field-label">Nama Output</label>
+              <input id="cb-out-label" type="text" class="text-input" value="Skor Keputusan" />
+            </div>
+            <div class="field-group">
+              <label for="cb-out-unit" class="field-label">Satuan</label>
+              <input id="cb-out-unit" type="text" class="text-input" value="poin" />
+            </div>
+            <div class="field-group">
+              <label for="cb-out-sets" class="field-label">Label Output (3–4, pisah koma)</label>
+              <input id="cb-out-sets" type="text" class="text-input" value="Tidak Layak, Dipertimbangkan, Layak, Sangat Layak" />
+            </div>
+          </div>
+          <div class="builder-grid-2">
+            <div class="field-group">
+              <label for="cb-out-min" class="field-label">Nilai Minimum Output</label>
+              <input id="cb-out-min" type="number" class="text-input" value="0" />
+            </div>
+            <div class="field-group">
+              <label for="cb-out-max" class="field-label">Nilai Maksimum Output</label>
+              <input id="cb-out-max" type="number" class="text-input" value="100" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Rules Generator & Editor -->
+        <div class="builder-section">
+          <div class="builder-section-head">
+            <h3>4. Basis Aturan Mamdani (IF ... THEN ...)</h3>
+            <button id="cb-gen-rules-btn" type="button" class="btn btn-primary btn-sm">⚡ Generate Aturan Otomatis</button>
+          </div>
+          <p class="card-desc">Klik tombol Generate untuk membuat seluruh kombinasi aturan secara otomatis, lalu sesuaikan kategori output bila perlu.</p>
+          <div id="cb-rules-wrap" class="cb-rules-wrap"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cb-cancel-btn" type="button" class="btn btn-glass">Batal</button>
+        <button id="cb-save-btn" type="button" class="btn btn-glow">💾 Simpan &amp; Aktifkan Studi Kasus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
